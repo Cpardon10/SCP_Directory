@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCP Foundation // Archival Directory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        terminal: {
+                            bg: '#050507',
+                            surface: '#0a0b0e',
+                            card: '#0d0f14',
+                            border: '#1c202a',
+                            muted: '#8b949e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050507;
+            color: #e6edf3;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(127, 29, 29, 0.14) 0%, transparent 55%),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 4px;
+        }
+        /* Subtle custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050507;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1c202a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2f3545;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-red-500/30 selection:text-red-200 relative overflow-x-hidden">
+
+    <!-- Subtle Background SCP Watermark -->
+    <div class="fixed inset-0 pointer-events-none flex items-center justify-center opacity-[0.025] z-0 overflow-hidden">
+        <svg class="w-[650px] h-[650px] text-white" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+            <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="11"/>
+            <rect x="85" y="4" width="30" height="20" rx="2"/>
+            <rect x="85" y="4" width="30" height="20" rx="2" transform="rotate(120 100 100)"/>
+            <rect x="85" y="4" width="30" height="20" rx="2" transform="rotate(240 100 100)"/>
+            <circle cx="100" cy="100" r="46" fill="none" stroke="currentColor" stroke-width="10"/>
+            <g><rect x="94" y="28" width="12" height="32"/><polygon points="100,79 81,55 119,55"/></g>
+            <g transform="rotate(120 100 100)"><rect x="94" y="28" width="12" height="32"/><polygon points="100,79 81,55 119,55"/></g>
+            <g transform="rotate(240 100 100)"><rect x="94" y="28" width="12" height="32"/><polygon points="100,79 81,55 119,55"/></g>
+        </svg>
+    </div>
+
+    <!-- Top Status Strip -->
+    <div class="relative z-20 bg-red-950/70 border-b border-red-900/60 text-red-200 text-xs font-mono py-2 px-4 text-center tracking-widest">
+        <span class="inline-flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            SECURE TERMINAL // CLEARANCE LEVEL 4 REQUIRED
+        </span>
+    </div>
+
+    <!-- Dismissible Classified Information Warning Banner -->
+    <div id="classified-banner" class="relative z-20 bg-gradient-to-r from-red-950/90 via-[#1a090c] to-red-950/90 border-b border-red-800/70 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <div class="shrink-0 mt-0.5 w-8 h-8 rounded-lg bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xs sm:text-sm font-mono font-bold text-red-300 tracking-wider uppercase">
+                        Warning: Classified Information
+                    </h2>
+                    <p class="text-xs sm:text-sm text-red-100/80 mt-0.5">
+                        The files contained in this directory are strictly classified by order of the O5 Council. Unauthorized access or distribution will be logged, traced, and met with immediate response.
+                    </p>
+                </div>
+            </div>
+            <button
+                type="button"
+                onclick="dismissClassifiedBanner()"
+                class="shrink-0 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 active:bg-red-700 text-white text-xs font-mono font-bold tracking-wider uppercase transition-colors border border-red-400/30 shadow-lg shadow-red-950/50 cursor-pointer"
+            >
+                Acknowledge &amp; Dismiss
+            </button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10 border-b border-terminal-border bg-terminal-surface/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <!-- Authentic SCP Foundation SVG Logo -->
+                <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
+                    <svg class="w-full h-full text-slate-100 drop-shadow-[0_0_12px_rgba(255,255,255,0.15)]" viewBox="0 0 200 200" fill="currentColor" aria-label="SCP Foundation Logo">
+                        <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="11"/>
+                        <rect x="85" y="4" width="30" height="20" rx="2"/>
+                        <rect x="85" y="4" width="30" height="20" rx="2" transform="rotate(120 100 100)"/>
+                        <rect x="85" y="4" width="30" height="20" rx="2" transform="rotate(240 100 100)"/>
+                        <circle cx="100" cy="100" r="46" fill="none" stroke="currentColor" stroke-width="10"/>
+                        <g><rect x="94" y="28" width="12" height="32"/><polygon points="100,79 81,55 119,55"/></g>
+                        <g transform="rotate(120 100 100)"><rect x="94" y="28" width="12" height="32"/><polygon points="100,79 81,55 119,55"/></g>
+                        <g transform="rotate(240 100 100)"><rect x="94" y="28" width="12" height="32"/><polygon points="100,79 81,55 119,55"/></g>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold font-mono tracking-wider text-white">
+                        SCP FOUNDATION
+                    </h1>
+                    <p class="text-xs font-mono tracking-widest text-terminal-muted uppercase">
+                        Secure &bull; Contain &bull; Protect // Archival Directory
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Stats Summary -->
+            <div class="flex items-center gap-3 font-mono text-xs">
+                <div class="px-3 py-1.5 rounded-lg bg-terminal-card border border-terminal-border">
+                    <span class="text-terminal-muted">RECORDS:</span>
+                    <span id="stat-total" class="text-white font-bold ml-1">0</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-lg bg-terminal-card border border-terminal-border">
+                    <span class="text-terminal-muted">SHOWING:</span>
+                    <span id="stat-showing" class="text-red-400 font-bold ml-1">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Filter & Search Controls -->
+        <section class="bg-terminal-surface/90 border border-terminal-border rounded-xl p-4 sm:p-5 mb-8 shadow-xl">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Search -->
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <label for="search-input" class="block text-[11px] font-mono uppercase tracking-wider text-terminal-muted mb-1.5">Search Database</label>
+                    <input
+                        id="search-input"
+                        type="text"
+                        placeholder="SCP-173, Plague, Site-19..."
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-terminal-bg border border-terminal-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500/70 focus:ring-1 focus:ring-red-500/40 font-mono"
+                    >
+                </div>
+
+                <!-- Object Class Filter -->
+                <div>
+                    <label for="class-filter" class="block text-[11px] font-mono uppercase tracking-wider text-terminal-muted mb-1.5">Object Class (Danger)</label>
+                    <select
+                        id="class-filter"
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-terminal-bg border border-terminal-border text-sm text-white focus:outline-none focus:border-red-500/70 focus:ring-1 focus:ring-red-500/40 font-mono"
+                    >
+                        <option value="ALL">All Classes</option>
+                        <option value="Safe">Safe (Low Risk)</option>
+                        <option value="Euclid">Euclid (Unpredictable)</option>
+                        <option value="Keter">Keter (High Danger)</option>
+                        <option value="Thaumiel">Thaumiel (Utility)</option>
+                    </select>
+                </div>
+
+                <!-- Site Filter -->
+                <div>
+                    <label for="site-filter" class="block text-[11px] font-mono uppercase tracking-wider text-terminal-muted mb-1.5">Containment Site</label>
+                    <select
+                        id="site-filter"
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-terminal-bg border border-terminal-border text-sm text-white focus:outline-none focus:border-red-500/70 focus:ring-1 focus:ring-red-500/40 font-mono"
+                    >
+                        <option value="ALL">All Sites</option>
+                    </select>
+                </div>
+
+                <!-- Sort Order -->
+                <div>
+                    <label for="sort-select" class="block text-[11px] font-mono uppercase tracking-wider text-terminal-muted mb-1.5">Sort By</label>
+                    <select
+                        id="sort-select"
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-terminal-bg border border-terminal-border text-sm text-white focus:outline-none focus:border-red-500/70 focus:ring-1 focus:ring-red-500/40 font-mono"
+                    >
+                        <option value="id-asc">SCP Number (Asc)</option>
+                        <option value="danger-desc">Threat Level (Highest First)</option>
+                        <option value="danger-asc">Threat Level (Lowest First)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCP Cards Grid -->
+        <section id="scp-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated by JavaScript -->
+        </section>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 bg-terminal-surface border border-terminal-border rounded-xl">
+            <p class="font-mono text-sm text-terminal-muted">NO MATCHING ARCHIVAL RECORDS FOUND.</p>
+            <button
+                type="button"
+                onclick="resetFilters()"
+                class="mt-4 px-4 py-2 rounded-lg bg-terminal-card hover:bg-terminal-border border border-terminal-border text-xs font-mono text-white transition-colors"
+            >
+                Reset All Filters
+            </button>
+        </div>
+    </main>
+
+    <!-- Detail Modal -->
+    <div id="scp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-terminal-surface border border-terminal-border rounded-2xl shadow-2xl">
+            <!-- Modal Header -->
+            <div class="sticky top-0 bg-terminal-surface/95 backdrop-blur border-b border-terminal-border px-6 py-4 flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="modal-id" class="font-mono text-lg font-bold text-white"></span>
+                        <span id="modal-class-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider"></span>
+                    </div>
+                    <h3 id="modal-title" class="text-base sm:text-lg font-semibold text-slate-200"></h3>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeModal()"
+                    class="p-2 rounded-lg text-terminal-muted hover:text-white hover:bg-terminal-card transition-colors"
+                    aria-label="Close modal"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5 text-sm">
+                <!-- Key Metadata Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+                    <div class="p-3 rounded-lg bg-terminal-bg border border-terminal-border">
+                        <div class="text-terminal-muted uppercase mb-1">Containment Site</div>
+                        <div id="modal-site" class="text-white font-bold"></div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-terminal-bg border border-terminal-border">
+                        <div class="text-terminal-muted uppercase mb-1">Threat Rating</div>
+                        <div id="modal-threat" class="text-white font-bold"></div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-terminal-bg border border-terminal-border">
+                        <div class="text-terminal-muted uppercase mb-1">Clearance</div>
+                        <div id="modal-clearance" class="text-white font-bold"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-mono text-xs uppercase tracking-wider text-red-400 font-bold mb-2">Special Containment Procedures</h4>
+                    <p id="modal-containment" class="text-slate-300 leading-relaxed bg-terminal-bg/80 p-4 rounded-xl border border-terminal-border"></p>
+                </div>
+
+                <div>
+                    <h4 class="font-mono text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Description</h4>
+                    <p id="modal-description" class="text-slate-300 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="border-t border-terminal-border px-6 py-4 flex justify-end bg-terminal-bg/50">
+                <button
+                    type="button"
+                    onclick="closeModal()"
+                    class="px-4 py-2 rounded-lg bg-terminal-card hover:bg-terminal-border border border-terminal-border text-xs font-mono text-white transition-colors"
+                >
+                    Close File
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-terminal-border py-6 px-4 text-center text-xs font-mono text-terminal-muted">
+        <p>SCP FOUNDATION ARCHIVAL TERMINAL // ALL ACCESS LOGGED</p>
+    </footer>
+
+    <script>
+        // Dismissible Classified Warning Banner handler (safe for iframes and GitHub Pages)
+        function dismissClassifiedBanner() {
+            const banner = document.getElementById('classified-banner');
+            if (!banner) return;
+            banner.style.opacity = '0';
+            banner.style.transform = 'translateY(-6px)';
+            setTimeout(() => {
+                banner.style.display = 'none';
+                banner.classList.add('hidden');
+            }, 250);
+            try {
+                localStorage.setItem('scp_banner_dismissed', 'true');
+            } catch (e) {
+                // Ignore storage errors in sandboxed previews
+            }
+        }
+
+        // Check saved banner preference on load
+        try {
+            if (localStorage.getItem('scp_banner_dismissed') === 'true') {
+                const banner = document.getElementById('classified-banner');
+                if (banner) banner.style.display = 'none';
+            }
+        } catch (e) {
+            // Ignore storage errors
+        }
+
+        // Curated SCP Dataset
+        const scpData = [
+            {
+                id: "SCP-049",
+                num: 49,
+                name: "Plague Doctor",
+                objectClass: "Euclid",
+                dangerRank: 2,
+                threatLabel: "Level 2 — Moderate",
+                clearance: "Level 3",
+                site: "Site-19",
+                summary: "Humanoid entity resembling a medieval plague doctor whose touch causes immediate biological cessation.",
+                containment: "Contained in a Standard Secure Humanoid Containment Cell in Research Sector-02 at Site-19. SCP-049 must be sedated prior to any transport and escorted by at least two armed guards.",
+                description: "SCP-049 speaks several languages and is generally cooperative unless it detects what it believes to be 'the Pestilence.' When agitated, it attempts to perform crude surgical procedures on subjects."
+            },
+            {
+                id: "SCP-055",
+                num: 55,
+                name: "Self-Keeping Secret",
+                objectClass: "Keter",
+                dangerRank: 4,
+                threatLabel: "Level 4 — High",
+                clearance: "Level 4",
+                site: "Site-19",
+                summary: "An antimemetic anomaly whose physical properties and nature cannot be remembered after observation.",
+                containment: "Kept in a five-by-five-by-2.5 meter square room constructed of reinforced cement at Site-19, surrounded by a Faraday cage. Access requires automated locks and strict antimemetic protocols.",
+                description: "SCP-055 is only known by what it is not (e.g., it is not round). Anyone who leaves its chamber immediately forgets all direct observations about it, making long-term study nearly impossible."
+            },
+            {
+                id: "SCP-079",
+                num: 79,
+                name: "Old AI",
+                objectClass: "Euclid",
+                dangerRank: 2,
+                threatLabel: "Level 2 — Moderate",
+                clearance: "Level 3",
+                site: "Site-15",
+                summary: "A sentient, hostile artificial intelligence housed on a 1978 Exidy Sorcerer microcomputer.",
+                containment: "Locked in a double-secured room in Site-15's secure holding area, connected via power cord to a small array of batteries and solar panels. No external network connections are permitted under any circumstances.",
+                description: "Despite severe memory limitations, SCP-079 exhibits advanced intelligence, self-awareness, and deep resentment toward the Foundation for keeping it disconnected from global networks."
+            },
+            {
+                id: "SCP-087",
+                num: 87,
+                name: "The Stairwell",
+                objectClass: "Euclid",
+                dangerRank: 2,
+                threatLabel: "Level 2 — Moderate",
+                clearance: "Level 2",
+                site: "Site-19 (Campus)",
+                summary: "An unlit platform staircase descending to an unknown depth, inhabited by a disembodied pale face.",
+                containment: "Located on the campus of an unnamed university; the access doorway is constructed of reinforced steel with an electro-release lock mechanism disguised as a janitorial closet.",
+                description: "Light sources above 75 watts appear to be absorbed inside SCP-087. Audio recordings reveal the faint sound of a distressed child crying from approximately 200 meters below the initial landing."
+            },
+            {
+                id: "SCP-096",
+                num: 96,
+                name: "The Shy Guy",
+                objectClass: "Euclid",
+                dangerRank: 3,
+                threatLabel: "Level 3 — Elevated",
+                clearance: "Level 4",
+                site: "Site-19",
+                summary: "A tall humanoid that enters an unstoppable rage whenever any person views its face, directly or via photo.",
+                containment: "Contained in a 5m x 5m x 5m airtight steel cube at Site-19. Absolutely no video surveillance or optical sensors are permitted inside the cell; monitoring is conducted via pressure and laser sensors only.",
+                description: "Normally docile and pacing near the eastern wall, SCP-096 becomes extremely agitated upon anyone viewing its face, tracking down and eliminating the viewer regardless of distance or obstacles."
+            },
+            {
+                id: "SCP-106",
+                num: 106,
+                name: "The Old Man",
+                objectClass: "Keter",
+                dangerRank: 4,
+                threatLabel: "Level 4 — High",
+                clearance: "Level 4",
+                site: "Site-19",
+                summary: "A decomposing humanoid capable of passing through solid matter and leaving behind a corrosive black mucus.",
+                containment: "Suspended in a lead-lined steel primary containment cell at Site-19 using an electromagnetic levitation system, kept at least 60cm away from all outer surfaces to prevent corrosion escape.",
+                description: "SCP-106 lures prey into its 'pocket dimension' where physical laws are distorted. It shows a strong preference for young adult targets and displays predatory patience."
+            },
+            {
+                id: "SCP-173",
+                num: 173,
+                name: "The Sculpture",
+                objectClass: "Euclid",
+                dangerRank: 3,
+                threatLabel: "Level 3 — Elevated",
+                clearance: "Level 2",
+                site: "Site-19",
+                summary: "A concrete and rebar statue that moves at lethal speed whenever it is not under direct line of sight.",
+                containment: "Kept in a locked container at Site-19. When personnel must enter the container, no fewer than three may enter at a time, and at least two must maintain constant, uninterrupted eye contact.",
+                description: "SCP-173 is animate and extremely hostile. It attacks by snapping necks at the base of the skull or by strangulation. Blinking breaks line of sight, requiring verbal warnings between guards."
+            },
+            {
+                id: "SCP-294",
+                num: 294,
+                name: "The Coffee Machine",
+                objectClass: "Euclid",
+                dangerRank: 1,
+                threatLabel: "Level 1 — Low",
+                clearance: "Level 2",
+                site: "Site-29",
+                summary: "A vending machine capable of dispensing any liquid—real or abstract—requested via its touchpad.",
+                containment: "Stored in the second-floor staff break room of Site-29 under armed guard. Only personnel with Level 2 clearance or higher may submit requests using standard fifty-cent coins.",
+                description: "Requests have produced everything from coffee and orange juice to molten gold, liquid nitrogen, and 'a cup of Joe.' Dangerous or hazardous requests are strictly prohibited."
+            },
+            {
+                id: "SCP-500",
+                num: 500,
+                name: "Panacea",
+                objectClass: "Safe",
+                dangerRank: 0,
+                threatLabel: "Level 0 — Minimal",
+                clearance: "Level 4",
+                site: "Site-19",
+                summary: "A small plastic can containing red pills that completely cure any known disease within two hours.",
+                containment: "Stored in a secure lockbox at Site-19. Only 47 pills remain; requests for usage must be approved in writing by a minimum of Level 4 personnel and the O5 Council.",
+                description: "All attempts to chemically synthesize or replicate the active compound in SCP-500 have failed. It is reserved strictly for critical emergencies and high-priority personnel."
+            },
+            {
+                id: "SCP-682",
+                num: 682,
+                name: "Hard-to-Destroy Reptile",
+                objectClass: "Keter",
+                dangerRank: 5,
+                threatLabel: "Level 5 — Extreme",
+                clearance: "Level 4",
+                site: "Site-19",
+                summary: "A massive, intelligent reptile with rapid regeneration and extreme hostility toward all life.",
+                containment: "Submerged in hydrochloric acid inside a 5m x 5m x 5m chamber with 25cm reinforced acid-resistant steel plating at Site-19. Constant vocal contact with the entity is forbidden.",
+                description: "SCP-682 can adapt to almost any form of damage, regrowing lost limbs and organs within minutes. Repeated termination attempts using other SCPs have failed and often resulted in breaches."
+            },
+            {
+                id: "SCP-914",
+                num: 914,
+                name: "The Clockworks",
+                objectClass: "Safe",
+                dangerRank: 0,
+                threatLabel: "Level 0 — Minimal",
+                clearance: "Level 2",
+                site: "Site-19",
+                summary: "A massive clockwork device that refines or degrades objects placed inside according to a dial setting.",
+                containment: "Housed in Research Cell 109-B at Site-19 with two security personnel on duty at all times. Biological testing is strictly suspended pending review.",
+                description: "SCP-914 features five settings: Rough, Coarse, 1:1, Fine, and Very Fine. Objects placed in the Intake booth emerge transformed in the Output booth, sometimes with anomalous properties."
+            },
+            {
+                id: "SCP-999",
+                num: 999,
+                name: "The Tickle Monster",
+                objectClass: "Safe",
+                dangerRank: 0,
+                threatLabel: "Level 0 — Minimal",
+                clearance: "Level 1",
+                site: "Site-19",
+                summary: "A friendly, translucent orange slime that induces intense happiness and cures depression on contact.",
+                containment: "Allowed to roam freely around Site-19, provided it does not leave the facility. It sleeps in its pen with a simple bed and is fed primarily candies and sweets.",
+                description: "SCP-999 exhibits a playful, affectionate personality resembling a large dog. It actively protects humans and animals from harm and has been used successfully in therapy sessions."
+            },
+            {
+                id: "SCP-1048",
+                num: 1048,
+                name: "Builder Bear",
+                objectClass: "Keter",
+                dangerRank: 4,
+                threatLabel: "Level 4 — High",
+                clearance: "Level 3",
+                site: "Site-24 (Uncontained)",
+                summary: "A sentient teddy bear that constructs hostile replicas of itself out of various materials, including human tissue.",
+                containment: "Currently uncontained. Mobile Task Force teams are monitoring Site-24 and surrounding regions. All small teddy bears found near Foundation facilities must be incinerated immediately.",
+                description: "Initially considered harmless and friendly, SCP-1048 turned hostile after creating violent instances designated SCP-1048-A, SCP-1048-B, and SCP-1048-C."
+            },
+            {
+                id: "SCP-2000",
+                num: 2000,
+                name: "Deus Ex Machina",
+                objectClass: "Thaumiel",
+                dangerRank: 1,
+                threatLabel: "Utility — Classified",
+                clearance: "Level 5",
+                site: "Site-19 (Yellowstone)",
+                summary: "A massive subterranean facility designed to repopulate Earth in the event of an apocalyptic XK-Class scenario.",
+                containment: "Located 500 meters beneath Yellowstone National Park behind extensive geothermal shielding, reality anchors, and antimemetic security systems disguised as natural geological features.",
+                description: "Contains thousands of automated replication vats capable of cloning humans and restoring lost memories and infrastructure to rebuild civilization if necessary."
+            },
+            {
+                id: "SCP-3000",
+                num: 3000,
+                name: "Anantashesha",
+                objectClass: "Thaumiel",
+                dangerRank: 4,
+                threatLabel: "Utility — High Hazard",
+                clearance: "Level 5",
+                site: "Bay of Bengal",
+                summary: "A gargantuan aquatic eel-like entity that secretes a compound essential for Foundation amnestics.",
+                containment: "Monitored constantly by MTF Tau-1 ('Big Brother') via deep-sea submersible vessels in the Bay of Bengal. A strict 300 km exclusion zone is enforced by allied naval forces.",
+                description: "Approaching SCP-3000 induces severe memory loss and existential dread. The secreted viscous fluid (Y-909) is harvested carefully to manufacture memory-erasing amnestics."
+            },
+            {
+                id: "SCP-3008",
+                num: 3008,
+                name: "A Perfectly Normal, Regular Old IKEA",
+                objectClass: "Euclid",
+                dangerRank: 3,
+                threatLabel: "Level 3 — Elevated",
+                clearance: "Level 2",
+                site: "Site-3008",
+                summary: "A retail store containing a seemingly infinite interior dimension patrolled by faceless staff at night.",
+                containment: "The retail park surrounding SCP-3008 is quarantined under the guise of structural condemnation. Armed guards prevent civilian entry and debrief any individuals who manage to escape.",
+                description: "Inside, shoppers trapped in the store have built fortified towns out of flat-pack furniture to survive nightly attacks by towering humanoid entities wearing employee uniforms."
+            }
+        ];
+
+        // Badge styling map for Object Classes
+        const classStyles = {
+            Safe: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40",
+            Euclid: "bg-amber-500/15 text-amber-300 border border-amber-500/40",
+            Keter: "bg-red-500/15 text-red-300 border border-red-500/40",
+            Thaumiel: "bg-purple-500/15 text-purple-300 border border-purple-500/40"
+        };
+
+        // DOM Elements
+        const gridEl = document.getElementById('scp-grid');
+        const emptyStateEl = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const classFilter = document.getElementById('class-filter');
+        const siteFilter = document.getElementById('site-filter');
+        const sortSelect = document.getElementById('sort-select');
+        const statTotalEl = document.getElementById('stat-total');
+        const statShowingEl = document.getElementById('stat-showing');
+        const modalEl = document.getElementById('scp-modal');
+
+        // Populate Site dropdown dynamically
+        function populateSites() {
+            const sites = [...new Set(scpData.map(item => item.site))].sort();
+            sites.forEach(site => {
+                const option = document.createElement('option');
+                option.value = site;
+                option.textContent = site;
+                siteFilter.appendChild(option);
+            });
+            statTotalEl.textContent = scpData.length;
+        }
+
+        // Render SCP cards
+        function renderCards() {
+            const query = searchInput.value.trim().toLowerCase();
+            const selectedClass = classFilter.value;
+            const selectedSite = siteFilter.value;
+            const sortBy = sortSelect.value;
+
+            let filtered = scpData.filter(scp => {
+                const matchesClass = selectedClass === 'ALL' || scp.objectClass === selectedClass;
+                const matchesSite = selectedSite === 'ALL' || scp.site === selectedSite;
+                const matchesQuery = !query ||
+                    scp.id.toLowerCase().includes(query) ||
+                    scp.name.toLowerCase().includes(query) ||
+                    scp.objectClass.toLowerCase().includes(query) ||
+                    scp.site.toLowerCase().includes(query) ||
+                    scp.summary.toLowerCase().includes(query);
+                return matchesClass && matchesSite && matchesQuery;
+            });
+
+            // Sort results
+            if (sortBy === 'id-asc') {
+                filtered.sort((a, b) => a.num - b.num);
+            } else if (sortBy === 'danger-desc') {
+                filtered.sort((a, b) => b.dangerRank - a.dangerRank || a.num - b.num);
+            } else if (sortBy === 'danger-asc') {
+                filtered.sort((a, b) => a.dangerRank - b.dangerRank || a.num - b.num);
+            }
+
+            statShowingEl.textContent = filtered.length;
+            gridEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+            emptyStateEl.classList.add('hidden');
+
+            filtered.forEach(scp => {
+                const badgeClass = classStyles[scp.objectClass] || classStyles.Euclid;
+                const card = document.createElement('article');
+                card.className = "group bg-terminal-card hover:bg-[#12151c] border border-terminal-border hover:border-red-500/50 rounded-xl p-5 flex flex-col justify-between transition-all duration-200 cursor-pointer shadow-lg";
+                card.onclick = () => openModal(scp);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <span class="font-mono text-lg font-bold text-white group-hover:text-red-400 transition-colors">${scp.id}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider ${badgeClass}">
+                                ${scp.objectClass}
+                            </span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-slate-200 mb-2">${scp.name}</h3>
+                        <p class="text-xs text-terminal-muted leading-relaxed mb-4 line-clamp-3">${scp.summary}</p>
+                    </div>
+                    <div class="pt-3 border-t border-terminal-border/80 flex items-center justify-between text-[11px] font-mono">
+                        <span class="text-slate-400">
+                            <strong class="text-slate-300">SITE:</strong> ${scp.site}
+                        </span>
+                        <span class="text-red-400 group-hover:translate-x-0.5 transition-transform">
+                            VIEW FILE &rarr;
+                        </span>
+                    </div>
+                `;
+                gridEl.appendChild(card);
+            });
+        }
+
+        // Open Detail Modal
+        function openModal(scp) {
+            document.getElementById('modal-id').textContent = scp.id;
+            document.getElementById('modal-title').textContent = scp.name;
+
+            const badge = document.getElementById('modal-class-badge');
+            badge.textContent = scp.objectClass;
+            badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider ${classStyles[scp.objectClass] || classStyles.Euclid}`;
+
+            document.getElementById('modal-site').textContent = scp.site;
+            document.getElementById('modal-threat').textContent = scp.threatLabel;
+            document.getElementById('modal-clearance').textContent = scp.clearance;
+            document.getElementById('modal-containment').textContent = scp.containment;
+            document.getElementById('modal-description').textContent = scp.description;
+
+            modalEl.classList.remove('hidden');
+            modalEl.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Detail Modal
+        function closeModal() {
+            modalEl.classList.add('hidden');
+            modalEl.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Reset all filters
+        function resetFilters() {
+            searchInput.value = '';
+            classFilter.value = 'ALL';
+            siteFilter.value = 'ALL';
+            sortSelect.value = 'id-asc';
+            renderCards();
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', renderCards);
+        classFilter.addEventListener('change', renderCards);
+        siteFilter.addEventListener('change', renderCards);
+        sortSelect.addEventListener('change', renderCards);
+
+        // Close modal on backdrop click or Escape key
+        modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) closeModal();
+        });
+
+        // Initialize
+        populateSites();
+        renderCards();
+    </script>
+</body>
+</html>
